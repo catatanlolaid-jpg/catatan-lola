@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>CatatanLola – Catatan Pengelolaan Uang Digital</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --hijau: #00C896;
+      --hijau-gelap: #009E76;
+      --hijau-muda: #E6FBF5;
+      --merah: #FF4D6D;
+      --merah-muda: #FFF0F3;
+      --biru: #3D5AF1;
+      --kuning: #FFB703;
+      --bg: #F4F7F6;
+      --putih: #FFFFFF;
+      --teks: #1A2B2A;
+      --teks-abu: #6B7B7A;
+      --border: #E2EEEB;
+      --shadow: 0 4px 24px rgba(0,200,150,0.10);
+      --radius: 18px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--teks);
+      min-height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ───── LOADING ───── */
+    #loading {
+      position: fixed; inset: 0; background: var(--hijau);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 999; transition: opacity 0.5s;
+    }
+    #loading .logo-besar {
+      font-family: 'Sora', sans-serif;
+      font-size: 2.2rem; font-weight: 700;
+      color: #fff; letter-spacing: -1px;
+    }
+    #loading .logo-besar span { color: #C8FFE8; }
+    #loading p { color: rgba(255,255,255,0.7); margin-top: 8px; font-size: 0.85rem; }
+    .spinner {
+      width: 36px; height: 36px; border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin-bottom: 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ───── LANDING ───── */
+    #halaman-landing {
+      display: none; min-height: 100vh;
+      background: linear-gradient(160deg, #00C896 0%, #009E76 50%, #007A5C 100%);
+      padding: 60px 28px 40px;
+      flex-direction: column; align-items: center; text-align: center;
+    }
+    .landing-logo {
+      font-family: 'Sora', sans-serif;
+      font-size: 2.4rem; font-weight: 700;
+      color: #fff; letter-spacing: -1.5px; margin-bottom: 6px;
+    }
+    .landing-logo span { color: #C8FFE8; }
+    .landing-tagline {
+      color: rgba(255,255,255,0.85); font-size: 0.95rem;
+      margin-bottom: 40px; line-height: 1.5;
+    }
+    .landing-card {
+      background: rgba(255,255,255,0.12); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 24px; padding: 28px; width: 100%;
+      margin-bottom: 24px;
+    }
+    .landing-fitur {
+      display: flex; flex-direction: column; gap: 14px; text-align: left;
+    }
+    .fitur-item {
+      display: flex; align-items: center; gap: 12px;
+      color: #fff; font-size: 0.9rem; font-weight: 500;
+    }
+    .fitur-icon {
+      width: 36px; height: 36px; background: rgba(255,255,255,0.2);
+      border-radius: 10px; display: flex; align-items: center;
+      justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+    }
+    .btn-utama {
+      width: 100%; padding: 16px; border-radius: 16px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      border: none; transition: all 0.2s; letter-spacing: 0.3px;
+    }
+    .btn-google {
+      background: #fff; color: var(--teks);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .btn-google:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+    .btn-coba {
+      background: rgba(255,255,255,0.15); color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.4);
+    }
+    .btn-coba:hover { background: rgba(255,255,255,0.25); }
+    .landing-note {
+      color: rgba(255,255,255,0.6); font-size: 0.78rem; margin-top: 16px;
+    }
+
+    /* ───── BANNER IKLAN ───── */
+    .banner-iklan {
+      background: linear-gradient(135deg, #fff8e1, #fff3cd);
+      border: 1px dashed #FFB703; border-radius: 12px;
+      padding: 10px 14px; text-align: center;
+      font-size: 0.75rem; color: #856404;
+      margin: 8px 16px;
+    }
+    .banner-iklan strong { display: block; font-size: 0.7rem; color: #aaa; margin-bottom: 2px; }
+
+    /* ───── HEADER APLIKASI ───── */
+    #app { display: none; flex-direction: column; min-height: 100vh; }
+
+    .header-app {
+      background: var(--putih); padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .header-atas {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo-kecil {
+      font-family: 'Sora', sans-serif; font-size: 1.3rem;
+      font-weight: 700; color: var(--hijau); letter-spacing: -0.5px;
+    }
+    .logo-kecil span { color: var(--teks); }
+    .header-aksi { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--hijau-muda); border: 2px solid var(--hijau);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; cursor: pointer; overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .badge-trial {
+      background: var(--kuning); color: #7a5a00;
+      font-size: 0.68rem; font-weight: 700;
+      padding: 3px 8px; border-radius: 20px;
+    }
+    .badge-premium {
+      background: linear-gradient(135deg, #FFB703, #FF8C00);
+      color: #fff; font-size: 0.68rem; font-weight: 700;
+      padding: 3px 8px; border-radius: 20px;
+    }
+
+    /* ───── KONTEN UTAMA ───── */
+    .konten { flex: 1; padding: 16px; padding-bottom: 90px; }
+
+    /* ───── KARTU SALDO ───── */
+    .kartu-saldo {
+      background: linear-gradient(135deg, var(--hijau) 0%, #007A5C 100%);
+      border-radius: 24px; padding: 24px;
+      color: #fff; margin-bottom: 16px;
+      position: relative; overflow: hidden;
+    }
+    .kartu-saldo::before {
+      content: ''; position: absolute;
+      width: 180px; height: 180px; border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+      top: -60px; right: -40px;
+    }
+    .kartu-saldo::after {
+      content: ''; position: absolute;
+      width: 120px; height: 120px; border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      bottom: -40px; left: 20px;
+    }
+    .saldo-label { font-size: 0.8rem; opacity: 0.8; margin-bottom: 4px; }
+    .saldo-angka {
+      font-family: 'Sora', sans-serif;
+      font-size: 2rem; font-weight: 700; letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+    .saldo-rincian {
+      display: flex; gap: 12px; position: relative; z-index: 1;
+    }
+    .saldo-item {
+      flex: 1; background: rgba(255,255,255,0.15);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .saldo-item-label { font-size: 0.7rem; opacity: 0.8; }
+    .saldo-item-angka { font-size: 0.95rem; font-weight: 700; margin-top: 2px; }
+
+    /* ───── TOMBOL AKSI CEPAT ───── */
+    .aksi-cepat {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 10px; margin-bottom: 20px;
+    }
+    .btn-aksi {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 6px; padding: 14px 8px;
+      background: var(--putih); border-radius: var(--radius-sm);
+      border: 1px solid var(--border); cursor: pointer;
+      transition: all 0.2s; font-size: 0.72rem;
+      font-weight: 600; color: var(--teks-abu);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .btn-aksi:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .btn-aksi .ikon { font-size: 1.4rem; }
+
+    /* ───── SECTION JUDUL ───── */
+    .section-judul {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-judul h3 { font-size: 0.95rem; font-weight: 700; }
+    .section-judul a {
+      font-size: 0.8rem; color: var(--hijau);
+      text-decoration: none; font-weight: 600;
+    }
+
+    /* ───── TRANSAKSI ITEM ───── */
+    .transaksi-list { display: flex; flex-direction: column; gap: 8px; }
+    .transaksi-item {
+      background: var(--putih); border-radius: var(--radius-sm);
+      padding: 14px 16px; display: flex;
+      align-items: center; gap: 12px;
+      border: 1px solid var(--border);
+    }
+    .transaksi-ikon {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .ikon-masuk { background: var(--hijau-muda); }
+    .ikon-keluar { background: var(--merah-muda); }
+    .transaksi-info { flex: 1; }
+    .transaksi-nama { font-size: 0.88rem; font-weight: 600; }
+    .transaksi-ket { font-size: 0.75rem; color: var(--teks-abu); margin-top: 2px; }
+    .transaksi-nominal { text-align: right; }
+    .nominal-masuk { color: var(--hijau); font-weight: 700; font-size: 0.9rem; }
+    .nominal-keluar { color: var(--merah); font-weight: 700; font-size: 0.9rem; }
+
+    /* ───── BOTTOM NAV ───── */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px;
+      background: var(--putih); border-top: 1px solid var(--border);
+      display: flex; padding: 8px 0 20px; z-index: 20;
+    }
+    .nav-item {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; cursor: pointer;
+      padding: 6px 0; transition: all 0.2s;
+      font-size: 0.65rem; font-weight: 600;
+      color: var(--teks-abu); border: none;
+      background: none; font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .nav-item.aktif { color: var(--hijau); }
+    .nav-item .nav-ikon { font-size: 1.3rem; }
+    .nav-tengah {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--hijau), var(--hijau-gelap));
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 1.5rem; color: #fff;
+      margin-top: -20px; box-shadow: 0 4px 16px rgba(0,200,150,0.4);
+      cursor: pointer; border: none; transition: all 0.2s;
+    }
+    .nav-tengah:hover { transform: scale(1.05); }
+
+    /* ───── MODAL / OVERLAY ───── */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 30; display: none; align-items: flex-end;
+    }
+    .overlay.aktif { display: flex; }
+    .modal {
+      background: var(--putih); width: 100%; max-width: 480px;
+      margin: 0 auto; border-radius: 28px 28px 0 0;
+      padding: 24px; max-height: 90vh; overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .modal-handle {
+      width: 40px; height: 4px; background: var(--border);
+      border-radius: 2px; margin: 0 auto 20px;
+    }
+    .modal-judul { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; }
+
+    /* ───── FORM ───── */
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      display: block; font-size: 0.8rem; font-weight: 600;
+      color: var(--teks-abu); margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%; padding: 13px 16px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem; color: var(--teks); background: var(--bg);
+      transition: border-color 0.2s; outline: none;
+    }
+    .form-input:focus { border-color: var(--hijau); }
+    .form-select {
+      width: 100%; padding: 13px 16px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem; color: var(--teks); background: var(--bg);
+      appearance: none; outline: none;
+    }
+
+    /* ───── TOGGLE TIPE ───── */
+    .tipe-toggle {
+      display: flex; background: var(--bg);
+      border-radius: var(--radius-sm); padding: 4px; gap: 4px;
+      margin-bottom: 16px;
+    }
+    .tipe-btn {
+      flex: 1; padding: 10px; border-radius: 10px;
+      border: none; font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      transition: all 0.2s; color: var(--teks-abu); background: none;
+    }
+    .tipe-btn.aktif-masuk { background: var(--hijau); color: #fff; }
+    .tipe-btn.aktif-keluar { background: var(--merah); color: #fff; }
+
+    /* ───── BTN SIMPAN ───── */
+    .btn-simpan {
+      width: 100%; padding: 15px; border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--hijau), var(--hijau-gelap));
+      color: #fff; font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1rem; font-weight: 700; border: none;
+      cursor: pointer; transition: all 0.2s; margin-top: 8px;
+    }
+    .btn-simpan:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,200,150,0.4); }
+
+    /* ───── HALAMAN LAIN ───── */
+    .halaman { display: none; }
+    .halaman.aktif { display: block; }
+
+    /* ───── LAPORAN ───── */
+    .kartu-laporan {
+      background: var(--putih); border-radius: var(--radius);
+      padding: 18px; margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .laporan-baris {
+      display: flex; justify-content: space-between;
+      align-items: center; padding: 8px 0;
+      border-bottom: 1px solid var(--border); font-size: 0.88rem;
+    }
+    .laporan-baris:last-child { border-bottom: none; }
+    .laporan-baris .label { color: var(--teks-abu); }
+    .laporan-baris .nilai { font-weight: 700; }
+
+    /* ───── STOK ───── */
+    .stok-item {
+      background: var(--putih); border-radius: var(--radius-sm);
+      padding: 14px 16px; display: flex;
+      align-items: center; justify-content: space-between;
+      border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .stok-info { flex: 1; }
+    .stok-nama { font-size: 0.88rem; font-weight: 600; }
+    .stok-detail { font-size: 0.75rem; color: var(--teks-abu); margin-top: 2px; }
+    .stok-jumlah {
+      font-size: 1.1rem; font-weight: 700;
+      color: var(--biru); text-align: right;
+    }
+    .stok-jumlah span { display: block; font-size: 0.7rem; color: var(--teks-abu); font-weight: 400; }
+
+    /* ───── HUTANG ───── */
+    .hutang-item {
+      background: var(--putih); border-radius: var(--radius-sm);
+      padding: 14px 16px; border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .hutang-atas { display: flex; justify-content: space-between; align-items: center; }
+    .hutang-nama { font-size: 0.88rem; font-weight: 600; }
+    .hutang-nominal { font-weight: 700; font-size: 0.9rem; }
+    .hutang-bawah { margin-top: 6px; display: flex; gap: 8px; align-items: center; }
+    .hutang-jenis {
+      font-size: 0.68rem; font-weight: 700; padding: 2px 8px;
+      border-radius: 20px;
+    }
+    .jenis-piutang { background: var(--hijau-muda); color: var(--hijau-gelap); }
+    .jenis-hutang { background: var(--merah-muda); color: var(--merah); }
+    .hutang-tgl { font-size: 0.73rem; color: var(--teks-abu); }
+
+    /* ───── PREMIUM ───── */
+    .kartu-premium {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      border-radius: 24px; padding: 24px; color: #fff;
+      margin-bottom: 16px; position: relative; overflow: hidden;
+    }
+    .kartu-premium::before {
+      content: ''; position: absolute; width: 200px; height: 200px;
+      border-radius: 50%; background: rgba(255,183,3,0.1);
+      top: -80px; right: -60px;
+    }
+    .premium-badge {
+      background: linear-gradient(135deg, #FFB703, #FF8C00);
+      color: #fff; font-size: 0.72rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 20px; display: inline-block;
+      margin-bottom: 10px;
+    }
+    .premium-harga {
+      font-family: 'Sora', sans-serif; font-size: 2.2rem;
+      font-weight: 700; margin-bottom: 4px;
+    }
+    .premium-harga span { font-size: 1rem; opacity: 0.7; }
+    .premium-fitur { list-style: none; margin: 16px 0; }
+    .premium-fitur li {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.85rem; margin-bottom: 8px;
+    }
+    .btn-upgrade {
+      width: 100%; padding: 14px; border-radius: 14px;
+      background: linear-gradient(135deg, #FFB703, #FF8C00);
+      color: #fff; font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.95rem; font-weight: 700; border: none;
+      cursor: pointer;
+    }
+
+    /* ───── TOAST ───── */
+    .toast {
+      position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+      background: #1A2B2A; color: #fff; padding: 10px 20px;
+      border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+      z-index: 100; opacity: 0; transition: opacity 0.3s;
+      white-space: nowrap;
+    }
+    .toast.tampil { opacity: 1; }
+
+    /* ───── EMPTY STATE ───── */
+    .empty-state {
+      text-align: center; padding: 40px 20px; color: var(--teks-abu);
+    }
+    .empty-state .ikon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.88rem; line-height: 1.6; }
+
+    /* ───── PROFIL ───── */
+    .profil-kartu {
+      background: var(--putih); border-radius: var(--radius);
+      padding: 20px; margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .profil-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+    .profil-avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--hijau-muda); border: 3px solid var(--hijau);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; overflow: hidden;
+    }
+    .profil-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .profil-nama { font-size: 1rem; font-weight: 700; }
+    .profil-email { font-size: 0.78rem; color: var(--teks-abu); margin-top: 2px; }
+    .profil-menu { display: flex; flex-direction: column; gap: 2px; }
+    .profil-menu-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+      cursor: pointer; font-size: 0.88rem; font-weight: 500;
+      color: var(--teks); transition: color 0.2s;
+    }
+    .profil-menu-item:last-child { border-bottom: none; }
+    .profil-menu-item:hover { color: var(--hijau); }
+    .profil-menu-item .menu-ikon { font-size: 1.1rem; width: 24px; }
+    .btn-logout {
+      width: 100%; padding: 14px; border-radius: var(--radius-sm);
+      background: var(--merah-muda); color: var(--merah);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem; font-weight: 700; border: none;
+      cursor: pointer; margin-top: 8px;
+    }
+
+    /* ───── PERIODE FILTER ───── */
+    .filter-periode {
+      display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto;
+      padding-bottom: 4px; scrollbar-width: none;
+    }
+    .filter-periode::-webkit-scrollbar { display: none; }
+    .chip-periode {
+      padding: 6px 14px; border-radius: 20px;
+      border: 1.5px solid var(--border); background: var(--putih);
+      font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      white-space: nowrap; color: var(--teks-abu);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: all 0.2s;
+    }
+    .chip-periode.aktif {
+      background: var(--hijau); color: #fff; border-color: var(--hijau);
+    }
+
+    /* Responsiveness */
+    @media (max-width: 380px) {
+      .saldo-angka { font-size: 1.6rem; }
+      .aksi-cepat { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+      .btn-aksi { padding: 10px 4px; font-size: 0.65rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="spinner"></div>
+  <div class="logo-besar">Catatan<span>Lola</span></div>
+  <p>Memuat aplikasi...</p>
+</div>
+
+<!-- LANDING PAGE -->
+<div id="halaman-landing" style="display:none; flex-direction:column;">
+  <div class="landing-logo">Catatan<span>Lola</span></div>
+  <p class="landing-tagline">Catatan pengelolaan uang digital<br>untuk UMKM Indonesia 🇮🇩</p>
+
+  <div class="landing-card">
+    <div class="landing-fitur">
+      <div class="fitur-item">
+        <div class="fitur-icon">💰</div>
+        <div>Catat pemasukan & pengeluaran dengan mudah</div>
+      </div>
+      <div class="fitur-item">
+        <div class="fitur-icon">📦</div>
+        <div>Kelola stok barang dagangan</div>
+      </div>
+      <div class="fitur-item">
+        <div class="fitur-icon">📋</div>
+        <div>Catat hutang & piutang pelanggan</div>
+      </div>
+      <div class="fitur-item">
+        <div class="fitur-icon">📊</div>
+        <div>Laporan keuangan otomatis</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-utama btn-google" onclick="loginGoogle()">
+    <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+    Masuk dengan Google
+  </button>
+  <button class="btn-utama btn-coba" onclick="modeCoba()">
+    Coba Gratis Dulu (Tanpa Login)
+  </button>
+  <p class="landing-note">Mode coba gratis dibatasi 20 transaksi. Data tidak tersimpan permanen.</p>
+</div>
+
+<!-- APLIKASI UTAMA -->
+<div id="app" style="display:none; flex-direction:column;">
+
+  <!-- BANNER IKLAN (untuk non-premium) -->
+  <div class="banner-iklan" id="banner-iklan">
+    <strong>IKLAN</strong>
+    🎯 Upgrade ke Premium – Bebas Iklan & Fitur Lengkap!
+  </div>
+
+  <!-- HEADER -->
+  <div class="header-app">
+    <div class="header-atas">
+      <div class="logo-kecil">Catatan<span>Lola</span></div>
+      <div class="header-aksi">
+        <span id="badge-status" class="badge-trial">COBA GRATIS</span>
+        <div class="avatar" onclick="navKe('profil')" id="avatar-header">👤</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KONTEN -->
+  <div class="konten">
+
+    <!-- HALAMAN BERANDA -->
+    <div id="hal-beranda" class="halaman aktif">
+      <div class="kartu-saldo">
+        <div class="saldo-label">Total Saldo Usaha</div>
+        <div class="saldo-angka" id="total-saldo">Rp 0</div>
+        <div class="saldo-rincian">
+          <div class="saldo-item">
+            <div class="saldo-item-label">📈 Pemasukan</div>
+            <div class="saldo-item-angka" id="total-masuk">Rp 0</div>
+          </div>
+          <div class="saldo-item">
+            <div class="saldo-item-label">📉 Pengeluaran</div>
+            <div class="saldo-item-angka" id="total-keluar">Rp 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="aksi-cepat">
+        <button class="btn-aksi" onclick="bukaModalTransaksi('masuk')">
+          <span class="ikon">💵</span> Pemasukan
+        </button>
+        <button class="btn-aksi" onclick="bukaModalTransaksi('keluar')">
+          <span class="ikon">💸</span> Pengeluaran
+        </button>
+        <button class="btn-aksi" onclick="navKe('stok')">
+          <span class="ikon">📦</span> Stok
+        </button>
+        <button class="btn-aksi" onclick="navKe('hutang')">
+          <span class="ikon">📋</span> Hutang
+        </button>
+      </div>
+
+      <div class="section-judul">
+        <h3>Transaksi Terbaru</h3>
+        <a onclick="navKe('transaksi')">Lihat Semua</a>
+      </div>
+
+      <div class="transaksi-list" id="list-transaksi-beranda">
+        <div class="empty-state">
+          <div class="ikon">📝</div>
+          <p>Belum ada transaksi.<br>Tap tombol + untuk mulai mencatat!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALAMAN TRANSAKSI -->
+    <div id="hal-transaksi" class="halaman">
+      <div class="filter-periode">
+        <button class="chip-periode aktif" onclick="filterPeriode('semua',this)">Semua</button>
+        <button class="chip-periode" onclick="filterPeriode('hari',this)">Hari Ini</button>
+        <button class="chip-periode" onclick="filterPeriode('minggu',this)">Minggu Ini</button>
+        <button class="chip-periode" onclick="filterPeriode('bulan',this)">Bulan Ini</button>
+      </div>
+      <div class="transaksi-list" id="list-semua-transaksi">
+        <div class="empty-state">
+          <div class="ikon">📝</div>
+          <p>Belum ada transaksi.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALAMAN LAPORAN -->
+    <div id="hal-laporan" class="halaman">
+      <div class="filter-periode">
+        <button class="chip-periode aktif" onclick="filterLaporan('bulan',this)">Bulan Ini</button>
+        <button class="chip-periode" onclick="filterLaporan('minggu',this)">Minggu Ini</button>
+        <button class="chip-periode" onclick="filterLaporan('semua',this)">Semua</button>
+      </div>
+      <div class="kartu-laporan">
+        <h3 style="font-size:0.9rem; margin-bottom:12px; color:var(--teks-abu)">📊 Ringkasan Keuangan</h3>
+        <div class="laporan-baris">
+          <span class="label">Total Pemasukan</span>
+          <span class="nilai" id="lap-masuk" style="color:var(--hijau)">Rp 0</span>
+        </div>
+        <div class="laporan-baris">
+          <span class="label">Total Pengeluaran</span>
+          <span class="nilai" id="lap-keluar" style="color:var(--merah)">Rp 0</span>
+        </div>
+        <div class="laporan-baris">
+          <span class="label">Laba / Rugi</span>
+          <span class="nilai" id="lap-laba">Rp 0</span>
+        </div>
+        <div class="laporan-baris">
+          <span class="label">Total Transaksi</span>
+          <span class="nilai" id="lap-jml">0 transaksi</span>
+        </div>
+      </div>
+
+      <div class="kartu-laporan" id="kartu-kategori">
+        <h3 style="font-size:0.9rem; margin-bottom:12px; color:var(--teks-abu)">🏷️ Pengeluaran per Kategori</h3>
+        <div id="list-kategori"></div>
+      </div>
+    </div>
+
+    <!-- HALAMAN STOK -->
+    <div id="hal-stok" class="halaman">
+      <div class="section-judul">
+        <h3>Stok Barang</h3>
+        <a onclick="bukaModalStok()">+ Tambah</a>
+      </div>
+      <div id="list-stok">
+        <div class="empty-state">
+          <div class="ikon">📦</div>
+          <p>Belum ada barang.<br>Tambahkan stok barang usahamu!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALAMAN HUTANG -->
+    <div id="hal-hutang" class="halaman">
+      <div class="section-judul">
+        <h3>Hutang & Piutang</h3>
+        <a onclick="bukaModalHutang()">+ Tambah</a>
+      </div>
+      <div id="list-hutang">
+        <div class="empty-state">
+          <div class="ikon">📋</div>
+          <p>Belum ada catatan hutang/piutang.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALAMAN PROFIL -->
+    <div id="hal-profil" class="halaman">
+      <div class="profil-kartu">
+        <div class="profil-header">
+          <div class="profil-avatar" id="profil-avatar">👤</div>
+          <div>
+            <div class="profil-nama" id="profil-nama">Pengguna</div>
+            <div class="profil-email" id="profil-email">Mode Coba Gratis</div>
+          </div>
+        </div>
+        <div class="profil-menu">
+          <div class="profil-menu-item" onclick="navKe('premium')">
+            <span class="menu-ikon">👑</span> Upgrade Premium – Rp 30.000/bln
+          </div>
+          <div class="profil-menu-item">
+            <span class="menu-ikon">🔔</span> Pengaturan Notifikasi
+          </div>
+          <div class="profil-menu-item">
+            <span class="menu-ikon">❓</span> Bantuan
+          </div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">🚪 Keluar / Logout</button>
+    </div>
+
+    <!-- HALAMAN PREMIUM -->
+    <div id="hal-premium" class="halaman">
+      <div class="kartu-premium">
+        <div class="premium-badge">👑 PREMIUM</div>
+        <div style="font-size:1rem; margin-bottom:4px; opacity:0.8">Upgrade sekarang</div>
+        <div class="premium-harga">Rp 30.000<span>/bulan</span></div>
+        <ul class="premium-fitur">
+          <li>✅ Bebas iklan selamanya</li>
+          <li>✅ Transaksi tidak terbatas</li>
+          <li>✅ Ekspor laporan ke PDF</li>
+          <li>✅ Backup otomatis</li>
+          <li>✅ Multi-cabang usaha</li>
+          <li>✅ Prioritas dukungan</li>
+        </ul>
+        <button class="btn-upgrade" onclick="bayarPremium()">🔒 Bayar Sekarang – Rp 30.000</button>
+      </div>
+      <p style="text-align:center; font-size:0.78rem; color:var(--teks-abu); margin-top:12px;">
+        Pembayaran aman via transfer bank & dompet digital.<br>
+        Aktif otomatis setelah pembayaran diterima.
+      </p>
+    </div>
+
+  </div><!-- end konten -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-item aktif" onclick="navKe('beranda')" id="nav-beranda">
+      <span class="nav-ikon">🏠</span> Beranda
+    </button>
+    <button class="nav-item" onclick="navKe('transaksi')" id="nav-transaksi">
+      <span class="nav-ikon">📝</span> Transaksi
+    </button>
+    <button class="nav-tengah" onclick="bukaModalTransaksi('masuk')">➕</button>
+    <button class="nav-item" onclick="navKe('laporan')" id="nav-laporan">
+      <span class="nav-ikon">📊</span> Laporan
+    </button>
+    <button class="nav-item" onclick="navKe('profil')" id="nav-profil">
+      <span class="nav-ikon">👤</span> Akun
+    </button>
+  </div>
+
+</div><!-- end app -->
+
+<!-- MODAL TAMBAH TRANSAKSI -->
+<div class="overlay" id="modal-transaksi">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="tipe-toggle">
+      <button class="tipe-btn aktif-masuk" id="btn-tipe-masuk" onclick="setTipe('masuk')">💵 Pemasukan</button>
+      <button class="tipe-btn" id="btn-tipe-keluar" onclick="setTipe('keluar')">💸 Pengeluaran</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nominal (Rp)</label>
+      <input type="number" class="form-input" id="input-nominal" placeholder="Contoh: 150000" inputmode="numeric" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Keterangan</label>
+      <input type="text" class="form-input" id="input-ket" placeholder="Contoh: Jual nasi goreng" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Kategori</label>
+      <select class="form-select" id="input-kategori">
+        <option value="Penjualan">🛍️ Penjualan</option>
+        <option value="Modal">💼 Modal</option>
+        <option value="Lain-lain">📌 Lain-lain</option>
+        <option value="Bahan Baku">🥘 Bahan Baku</option>
+        <option value="Gaji">👷 Gaji Karyawan</option>
+        <option value="Sewa">🏠 Sewa Tempat</option>
+        <option value="Listrik & Air">💡 Listrik & Air</option>
+        <option value="Transport">🚗 Transport</option>
+        <option value="Peralatan">🔧 Peralatan</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tanggal</label>
+      <input type="date" class="form-input" id="input-tanggal" />
+    </div>
+    <button class="btn-simpan" onclick="simpanTransaksi()">💾 Simpan Transaksi</button>
+    <button style="width:100%;padding:12px;background:none;border:none;color:var(--teks-abu);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;cursor:pointer;margin-top:6px;" onclick="tutupModal('modal-transaksi')">Batal</button>
+  </div>
+</div>
+
+<!-- MODAL STOK -->
+<div class="overlay" id="modal-stok">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-judul">📦 Tambah Barang</div>
+    <div class="form-group">
+      <label class="form-label">Nama Barang</label>
+      <input type="text" class="form-input" id="stok-nama" placeholder="Contoh: Minyak Goreng 1L" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Harga Beli (Rp)</label>
+      <input type="number" class="form-input" id="stok-beli" placeholder="0" inputmode="numeric" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Harga Jual (Rp)</label>
+      <input type="number" class="form-input" id="stok-jual" placeholder="0" inputmode="numeric" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Jumlah Stok</label>
+      <input type="number" class="form-input" id="stok-jml" placeholder="0" inputmode="numeric" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Satuan</label>
+      <input type="text" class="form-input" id="stok-satuan" placeholder="pcs / kg / liter / dll" />
+    </div>
+    <button class="btn-simpan" onclick="simpanStok()">💾 Simpan Barang</button>
+    <button style="width:100%;padding:12px;background:none;border:none;color:var(--teks-abu);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;cursor:pointer;margin-top:6px;" onclick="tutupModal('modal-stok')">Batal</button>
+  </div>
+</div>
+
+<!-- MODAL HUTANG -->
+<div class="overlay" id="modal-hutang">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-judul">📋 Tambah Hutang/Piutang</div>
+    <div class="tipe-toggle">
+      <button class="tipe-btn aktif-masuk" id="btn-tipe-piutang" onclick="setTipeHP('piutang')">💚 Piutang (Mereka Hutang)</button>
+      <button class="tipe-btn" id="btn-tipe-hutang" onclick="setTipeHP('hutang')">❤️ Hutang (Kita Hutang)</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nama</label>
+      <input type="text" class="form-input" id="hp-nama" placeholder="Nama pelanggan / toko" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Jumlah (Rp)</label>
+      <input type="number" class="form-input" id="hp-nominal" placeholder="0" inputmode="numeric" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Keterangan</label>
+      <input type="text" class="form-input" id="hp-ket" placeholder="Contoh: Beli beras 10kg" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Jatuh Tempo</label>
+      <input type="date" class="form-input" id="hp-tempo" />
+    </div>
+    <button class="btn-simpan" onclick="simpanHutang()">💾 Simpan</button>
+    <button style="width:100%;padding:12px;background:none;border:none;color:var(--teks-abu);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;cursor:pointer;margin-top:6px;" onclick="tutupModal('modal-hutang')">Batal</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Tersimpan!</div>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, doc, setDoc, getDoc }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA54YduPZpxTg9ZJE-zhOh7vuoQVceBEvY",
+    authDomain: "catatan-lola.firebaseapp.com",
+    projectId: "catatan-lola",
+    storageBucket: "catatan-lola.firebasestorage.app",
+    messagingSenderId: "414465125750",
+    appId: "1:414465125750:web:4b323be25ccfa6f6355e57",
+    measurementId: "G-P4MRP82LDJ"
+  };
+
+  const firebaseApp = initializeApp(firebaseConfig);
+  const auth = getAuth(firebaseApp);
+  const db = getFirestore(firebaseApp);
+  const provider = new GoogleAuthProvider();
+
+  // ─── STATE ───
+  let currentUser = null;
+  let isTrial = false;
+  let isPremium = false;
+  let tipeTransaksi = 'masuk';
+  let tipeHP = 'piutang';
+  let periodeLaporan = 'bulan';
+
+  // Data trial (localStorage)
+  function getDataTrial() {
+    return {
+      transaksi: JSON.parse(localStorage.getItem('cl_transaksi') || '[]'),
+      stok: JSON.parse(localStorage.getItem('cl_stok') || '[]'),
+      hutang: JSON.parse(localStorage.getItem('cl_hutang') || '[]'),
+    };
+  }
+
+  // ─── AUTH STATE ───
+  onAuthStateChanged(auth, async (user) => {
+    document.getElementById('loading').style.opacity = '0';
+    setTimeout(() => document.getElementById('loading').style.display = 'none', 500);
+
+    if (user) {
+      currentUser = user;
+      isTrial = false;
+      // Cek premium
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      isPremium = snap.exists() && snap.data().premium === true;
+      tampilkanApp(user);
+    } else {
+      if (isTrial) {
+        tampilkanApp(null);
+      } else {
+        document.getElementById('halaman-landing').style.display = 'flex';
+      }
+    }
+  });
+
+  // ─── LOGIN GOOGLE ───
+  window.loginGoogle = async () => {
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (e) {
+      tampilToast('❌ Gagal login. Coba lagi.');
+    }
+  };
+
+  // ─── MODE COBA ───
+  window.modeCoba = () => {
+    isTrial = true;
+    document.getElementById('halaman-landing').style.display = 'none';
+    tampilkanApp(null);
+  };
+
+  // ─── LOGOUT ───
+  window.logout = async () => {
+    if (currentUser) {
+      await signOut(auth);
+    }
+    currentUser = null; isTrial = false; isPremium = false;
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('halaman-landing').style.display = 'flex';
+  };
+
+  // ─── TAMPILKAN APP ───
+  function tampilkanApp(user) {
+    document.getElementById('halaman-landing').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+
+    if (user) {
+      document.getElementById('profil-nama').textContent = user.displayName || 'Pengguna';
+      document.getElementById('profil-email').textContent = user.email;
+      if (user.photoURL) {
+        document.getElementById('avatar-header').innerHTML = `<img src="${user.photoURL}" />`;
+        document.getElementById('profil-avatar').innerHTML = `<img src="${user.photoURL}" />`;
+      }
+      document.getElementById('badge-status').textContent = isPremium ? '👑 PREMIUM' : '🆓 GRATIS';
+      document.getElementById('badge-status').className = isPremium ? 'badge-premium' : 'badge-trial';
+      document.getElementById('banner-iklan').style.display = isPremium ? 'none' : 'block';
+    } else {
+      document.getElementById('profil-nama').textContent = 'Mode Coba Gratis';
+      document.getElementById('profil-email').textContent = 'Login untuk simpan data permanen';
+      document.getElementById('badge-status').textContent = '⏱️ COBA GRATIS';
+      document.getElementById('banner-iklan').style.display = 'block';
+    }
+
+    // Set tanggal hari ini
+    document.getElementById('input-tanggal').value = new Date().toISOString().split('T')[0];
+    document.getElementById('hp-tempo').value = new Date().toISOString().split('T')[0];
+
+    renderBeranda();
+  }
+
+  // ─── NAVIGASI ───
+  window.navKe = (hal) => {
+    document.querySelectorAll('.halaman').forEach(h => h.classList.remove('aktif'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('aktif'));
+    document.getElementById('hal-' + hal).classList.add('aktif');
+    const nav = document.getElementById('nav-' + hal);
+    if (nav) nav.classList.add('aktif');
+    if (hal === 'transaksi') renderTransaksi('semua');
+    if (hal === 'laporan') renderLaporan('bulan');
+    if (hal === 'stok') renderStok();
+    if (hal === 'hutang') renderHutang();
+  };
+
+  // ─── MODAL ───
+  window.bukaModalTransaksi = (tipe) => {
+    setTipe(tipe);
+    document.getElementById('input-nominal').value = '';
+    document.getElementById('input-ket').value = '';
+    document.getElementById('input-tanggal').value = new Date().toISOString().split('T')[0];
+    document.getElementById('modal-transaksi').classList.add('aktif');
+  };
+  window.bukaModalStok = () => {
+    document.getElementById('stok-nama').value = '';
+    document.getElementById('stok-beli').value = '';
+    document.getElementById('stok-jual').value = '';
+    document.getElementById('stok-jml').value = '';
+    document.getElementById('stok-satuan').value = '';
+    document.getElementById('modal-stok').classList.add('aktif');
+  };
+  window.bukaModalHutang = () => {
+    document.getElementById('hp-nama').value = '';
+    document.getElementById('hp-nominal').value = '';
+    document.getElementById('hp-ket').value = '';
+    document.getElementById('modal-hutang').classList.add('aktif');
+  };
+  window.tutupModal = (id) => {
+    document.getElementById(id).classList.remove('aktif');
+  };
+
+  // ─── TIPE TRANSAKSI ───
+  window.setTipe = (t) => {
+    tipeTransaksi = t;
+    document.getElementById('btn-tipe-masuk').className = 'tipe-btn' + (t === 'masuk' ? ' aktif-masuk' : '');
+    document.getElementById('btn-tipe-keluar').className = 'tipe-btn' + (t === 'keluar' ? ' aktif-keluar' : '');
+    // Update kategori
+    const sel = document.getElementById('input-kategori');
+    if (t === 'masuk') {
+      sel.innerHTML = `<option>🛍️ Penjualan</option><option>💼 Modal</option><option>📌 Lain-lain</option>`;
+    } else {
+      sel.innerHTML = `<option>🥘 Bahan Baku</option><option>👷 Gaji Karyawan</option><option>🏠 Sewa Tempat</option><option>💡 Listrik & Air</option><option>🚗 Transport</option><option>🔧 Peralatan</option><option>📌 Lain-lain</option>`;
+    }
+  };
+  window.setTipeHP = (t) => {
+    tipeHP = t;
+    document.getElementById('btn-tipe-piutang').className = 'tipe-btn' + (t === 'piutang' ? ' aktif-masuk' : '');
+    document.getElementById('btn-tipe-hutang').className = 'tipe-btn' + (t === 'hutang' ? ' aktif-keluar' : '');
+  };
+
+  // ─── SIMPAN TRANSAKSI ───
+  window.simpanTransaksi = async () => {
+    const nominal = parseFloat(document.getElementById('input-nominal').value);
+    const ket = document.getElementById('input-ket').value.trim();
+    const kategori = document.getElementById('input-kategori').value.replace(/[^\w\s]/gi,'').trim();
+    const tanggal = document.getElementById('input-tanggal').value;
+
+    if (!nominal || nominal <= 0) return tampilToast('❌ Masukkan nominal yang benar');
+    if (!ket) return tampilToast('❌ Masukkan keterangan transaksi');
+
+    const data = { tipe: tipeTransaksi, nominal, ket, kategori, tanggal, waktu: Date.now() };
+
+    if (currentUser) {
+      // Cek limit trial (sudah login, tidak ada limit)
+      await addDoc(collection(db, 'users', currentUser.uid, 'transaksi'), data);
+    } else {
+      // Mode trial - simpan localStorage
+      const d = getDataTrial();
+      if (d.transaksi.length >= 20) {
+        tutupModal('modal-transaksi');
+        return tampilToast('⚠️ Batas 20 transaksi. Login untuk lanjut!');
+      }
+      d.transaksi.unshift({ ...data, id: Date.now().toString() });
+      localStorage.setItem('cl_transaksi', JSON.stringify(d.transaksi));
+    }
+
+    tutupModal('modal-transaksi');
+    tampilToast('✅ Transaksi tersimpan!');
+    renderBeranda();
+  };
+
+  // ─── SIMPAN STOK ───
+  window.simpanStok = async () => {
+    const nama = document.getElementById('stok-nama').value.trim();
+    const beli = parseFloat(document.getElementById('stok-beli').value) || 0;
+    const jual = parseFloat(document.getElementById('stok-jual').value) || 0;
+    const jml = parseFloat(document.getElementById('stok-jml').value) || 0;
+    const satuan = document.getElementById('stok-satuan').value.trim() || 'pcs';
+    if (!nama) return tampilToast('❌ Masukkan nama barang');
+    const data = { nama, beli, jual, jml, satuan, waktu: Date.now() };
+    if (currentUser) {
+      await addDoc(collection(db, 'users', currentUser.uid, 'stok'), data);
+    } else {
+      const d = getDataTrial();
+      d.stok.unshift({ ...data, id: Date.now().toString() });
+      localStorage.setItem('cl_stok', JSON.stringify(d.stok));
+    }
+    tutupModal('modal-stok');
+    tampilToast('✅ Barang tersimpan!');
+    renderStok();
+  };
+
+  // ─── SIMPAN HUTANG ───
+  window.simpanHutang = async () => {
+    const nama = document.getElementById('hp-nama').value.trim();
+    const nominal = parseFloat(document.getElementById('hp-nominal').value) || 0;
+    const ket = document.getElementById('hp-ket').value.trim();
+    const tempo = document.getElementById('hp-tempo').value;
+    if (!nama) return tampilToast('❌ Masukkan nama');
+    if (!nominal) return tampilToast('❌ Masukkan jumlah');
+    const data = { jenis: tipeHP, nama, nominal, ket, tempo, waktu: Date.now() };
+    if (currentUser) {
+      await addDoc(collection(db, 'users', currentUser.uid, 'hutang'), data);
+    } else {
+      const d = getDataTrial();
+      d.hutang.unshift({ ...data, id: Date.now().toString() });
+      localStorage.setItem('cl_hutang', JSON.stringify(d.hutang));
+    }
+    tutupModal('modal-hutang');
+    tampilToast('✅ Catatan tersimpan!');
+    renderHutang();
+  };
+
+  // ─── FORMAT RUPIAH ───
+  function formatRp(n) {
+    return 'Rp ' + Math.abs(n).toLocaleString('id-ID');
+  }
+
+  // ─── GET TRANSAKSI ───
+  async function getTransaksi() {
+    if (currentUser) {
+      const snap = await getDocs(query(
+        collection(db, 'users', currentUser.uid, 'transaksi'),
+        orderBy('waktu', 'desc')
+      ));
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } else {
+      return getDataTrial().transaksi;
+    }
+  }
+
+  // ─── RENDER BERANDA ───
+  async function renderBeranda() {
+    const data = await getTransaksi();
+    let masuk = 0, keluar = 0;
+    data.forEach(t => {
+      if (t.tipe === 'masuk') masuk += t.nominal;
+      else keluar += t.nominal;
+    });
+    document.getElementById('total-saldo').textContent = formatRp(masuk - keluar);
+    document.getElementById('total-masuk').textContent = formatRp(masuk);
+    document.getElementById('total-keluar').textContent = formatRp(keluar);
+
+    const el = document.getElementById('list-transaksi-beranda');
+    const recent = data.slice(0, 5);
+    if (recent.length === 0) {
+      el.innerHTML = `<div class="empty-state"><div class="ikon">📝</div><p>Belum ada transaksi.<br>Tap ➕ untuk mulai mencatat!</p></div>`;
+    } else {
+      el.innerHTML = recent.map(t => transaksiHTML(t)).join('');
+    }
+  }
+
+  function transaksiHTML(t) {
+    const masuk = t.tipe === 'masuk';
+    return `<div class="transaksi-item">
+      <div class="transaksi-ikon ${masuk ? 'ikon-masuk' : 'ikon-keluar'}">${masuk ? '💵' : '💸'}</div>
+      <div class="transaksi-info">
+        <div class="transaksi-nama">${t.ket}</div>
+        <div class="transaksi-ket">${t.kategori} • ${t.tanggal}</div>
+      </div>
+      <div class="transaksi-nominal">
+        <div class="${masuk ? 'nominal-masuk' : 'nominal-keluar'}">${masuk ? '+' : '-'}${formatRp(t.nominal)}</div>
+      </div>
+    </div>`;
+  }
+
+  // ─── RENDER TRANSAKSI ───
+  window.filterPeriode = (p, el) => {
+    document.querySelectorAll('.chip-periode').forEach(c => c.classList.remove('aktif'));
+    el.classList.add('aktif');
+    renderTransaksi(p);
+  };
+
+  async function renderTransaksi(periode) {
+    let data = await getTransaksi();
+    const now = new Date();
+    if (periode === 'hari') {
+      const today = now.toISOString().split('T')[0];
+      data = data.filter(t => t.tanggal === today);
+    } else if (periode === 'minggu') {
+      const weekAgo = new Date(now - 7*24*60*60*1000).toISOString().split('T')[0];
+      data = data.filter(t => t.tanggal >= weekAgo);
+    } else if (periode === 'bulan') {
+      const bln = now.toISOString().slice(0,7);
+      data = data.filter(t => t.tanggal.startsWith(bln));
+    }
+    const el = document.getElementById('list-semua-transaksi');
+    if (data.length === 0) {
+      el.innerHTML = `<div class="empty-state"><div class="ikon">📝</div><p>Tidak ada transaksi.</p></div>`;
+    } else {
+      el.innerHTML = data.map(t => transaksiHTML(t)).join('');
+    }
+  }
+
+  // ─── RENDER LAPORAN ───
+  window.filterLaporan = (p, el) => {
+    document.querySelectorAll('.chip-periode').forEach(c => c.classList.remove('aktif'));
+    el.classList.add('aktif');
+    periodeLaporan = p;
+    renderLaporan(p);
+  };
+
+  async function renderLaporan(periode) {
+    let data = await getTransaksi();
+    const now = new Date();
+    if (periode === 'minggu') {
+      const weekAgo = new Date(now - 7*24*60*60*1000).toISOString().split('T')[0];
+      data = data.filter(t => t.tanggal >= weekAgo);
+    } else if (periode === 'bulan') {
+      const bln = now.toISOString().slice(0,7);
+      data = data.filter(t => t.tanggal.startsWith(bln));
+    }
+    let masuk = 0, keluar = 0;
+    const kategoriMap = {};
+    data.forEach(t => {
+      if (t.tipe === 'masuk') masuk += t.nominal;
+      else {
+        keluar += t.nominal;
+        kategoriMap[t.kategori] = (kategoriMap[t.kategori] || 0) + t.nominal;
+      }
+    });
+    const laba = masuk - keluar;
+    document.getElementById('lap-masuk').textContent = formatRp(masuk);
+    document.getElementById('lap-keluar').textContent = formatRp(keluar);
+    document.getElementById('lap-laba').textContent = formatRp(laba);
+    document.getElementById('lap-laba').style.color = laba >= 0 ? 'var(--hijau)' : 'var(--merah)';
+    document.getElementById('lap-jml').textContent = data.length + ' transaksi';
+
+    const listKat = document.getElementById('list-kategori');
+    const entries = Object.entries(kategoriMap).sort((a,b) => b[1]-a[1]);
+    if (entries.length === 0) {
+      listKat.innerHTML = `<p style="font-size:0.8rem;color:var(--teks-abu)">Belum ada data pengeluaran.</p>`;
+    } else {
+      listKat.innerHTML = entries.map(([k,v]) => `
+        <div class="laporan-baris">
+          <span class="label">${k}</span>
+          <span class="nilai" style="color:var(--merah)">${formatRp(v)}</span>
+        </div>`).join('');
+    }
+  }
+
+  // ─── RENDER STOK ───
+  async function renderStok() {
+    let data;
+    if (currentUser) {
+      const snap = await getDocs(query(collection(db, 'users', currentUser.uid, 'stok'), orderBy('waktu','desc')));
+      data = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } else {
+      data = getDataTrial().stok;
+    }
+    const el = document.getElementById('list-stok');
+    if (data.length === 0) {
+      el.innerHTML = `<div class="empty-state"><div class="ikon">📦</div><p>Belum ada barang.<br>Tambahkan stok barang usahamu!</p></div>`;
+    } else {
+      el.innerHTML = data.map(s => `
+        <div class="stok-item">
+          <div class="stok-info">
+            <div class="stok-nama">📦 ${s.nama}</div>
+            <div class="stok-detail">Beli: ${formatRp(s.beli)} • Jual: ${formatRp(s.jual)}</div>
+          </div>
+          <div class="stok-jumlah">${s.jml}<span>${s.satuan}</span></div>
+        </div>`).join('');
+    }
+  }
+
+  // ─── RENDER HUTANG ───
+  async function renderHutang() {
+    let data;
+    if (currentUser) {
+      const snap = await getDocs(query(collection(db, 'users', currentUser.uid, 'hutang'), orderBy('waktu','desc')));
+      data = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } else {
+      data = getDataTrial().hutang;
+    }
+    const el = document.getElementById('list-hutang');
+    if (data.length === 0) {
+      el.innerHTML = `<div class="empty-state"><div class="ikon">📋</div><p>Belum ada catatan hutang/piutang.</p></div>`;
+    } else {
+      el.innerHTML = data.map(h => `
+        <div class="hutang-item">
+          <div class="hutang-atas">
+            <div class="hutang-nama">${h.nama}</div>
+            <div class="hutang-nominal" style="color:${h.jenis==='piutang'?'var(--hijau)':'var(--merah)'}">${formatRp(h.nominal)}</div>
+          </div>
+          <div class="hutang-bawah">
+            <span class="hutang-jenis ${h.jenis==='piutang'?'jenis-piutang':'jenis-hutang'}">${h.jenis==='piutang'?'PIUTANG':'HUTANG'}</span>
+            <span class="hutang-tgl">${h.ket || ''} ${h.tempo ? '• Tempo: '+h.tempo : ''}</span>
+          </div>
+        </div>`).join('');
+    }
+  }
+
+  // ─── PREMIUM ───
+  window.bayarPremium = () => {
+    if (!currentUser) {
+      tampilToast('⚠️ Login dulu untuk upgrade Premium!');
+      return;
+    }
+    tampilToast('🔄 Fitur pembayaran segera hadir!');
+    // TODO: Integrasi Midtrans
+  };
+
+  // ─── TOAST ───
+  window.tampilToast = (pesan) => {
+    const t = document.getElementById('toast');
+    t.textContent = pesan;
+    t.classList.add('tampil');
+    setTimeout(() => t.classList.remove('tampil'), 2500);
+  };
+
+  // Tutup modal jika tap di luar
+  document.querySelectorAll('.overlay').forEach(o => {
+    o.addEventListener('click', (e) => {
+      if (e.target === o) o.classList.remove('aktif');
+    });
+  });
+</script>
+</body>
+</html>
